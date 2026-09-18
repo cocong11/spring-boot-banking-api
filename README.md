@@ -68,8 +68,23 @@ Passwords are securely hashed using **BCrypt**, and sensitive configuration valu
 - Maven
 
 ### Run the application
-```bash
+
+#### Configure the JWT secret
+
+The application expects the JWT signing secret to be provided through
+the `JWT_SECRET` environment variable.
+
+On Windows Command Prompt:
+
+```cmd
+set JWT_SECRET=your-local-secret-at-least-32-characters-long
+```
+
+Then start the application:
+
+```cmd
 mvn spring-boot:run
+```
 
 The application will start at:
 http://localhost:8080
