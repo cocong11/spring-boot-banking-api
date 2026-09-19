@@ -2,6 +2,7 @@ package com.bank.controller;
 
 import com.bank.service.UserService;
 import com.bank.user.User;
+import com.bank.user.dto.RegisterRequest;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,8 +17,8 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public User register(@RequestBody User user) {
-        return userService.registerUser(user);
+    public User register(@RequestBody RegisterRequest request) {
+        return userService.registerUser(request);
     }
 
     @GetMapping("/{username}")

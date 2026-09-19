@@ -4,6 +4,7 @@ import com.bank.exception.UserNotFoundException;
 import com.bank.exception.UsernameAlreadyExistsException;
 import com.bank.user.User;
 import com.bank.user.UserRepository;
+import com.bank.user.dto.RegisterRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -20,18 +21,21 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public User registerUser(User user) {
-        if (userRepository.existsByUsername(user.getUsername())) {
+    public User registerUser(RegisterRequest request) {
+        if (userRepository.existsByUsername(request.getUsername())) {
             throw new UsernameAlreadyExistsException("Username already exists");
         }
 
-        // password BCrypt
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        // Create the persistence entity on the server
+        User user = new User();
 
-        // balance pre-set 0
-        if (user.getBalance() == null) {
-            user.setBalance(BigDecimal.ZERO);
-        }
+        user.setUsername(request.getUsername());
+
+        // Hash the password before storing it
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+
+        // Every new account starts with a zero balance
+        user.setBalance(BigDecimal.ZERO);
 
         return userRepository.save(user);
     }
