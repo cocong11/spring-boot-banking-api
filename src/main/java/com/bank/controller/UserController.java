@@ -4,6 +4,7 @@ import com.bank.service.UserService;
 import com.bank.user.User;
 import com.bank.user.dto.RegisterRequest;
 import com.bank.user.dto.UserResponse;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -27,9 +28,9 @@ public class UserController {
         );
     }
 
-    @GetMapping("/{username}")
-    public UserResponse getUser(@PathVariable String username) {
-        User user = userService.getByUsername(username);
+    @GetMapping("/me")
+    public UserResponse getCurrentUser(Authentication authentication) {
+        User user = userService.getByUsername(authentication.getName());
         return new UserResponse(
             user.getId(),
             user.getUsername(),
