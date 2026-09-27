@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.security.authentication.BadCredentialsException;
 
 import java.time.Instant;
 import java.util.Map;
@@ -14,6 +15,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AmountInvalidException.class)
     public ResponseEntity<?> handleAmountInvalid(AmountInvalidException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body(400, ex.getMessage()));
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<?> handleBadCredentials(BadCredentialsException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body(401, "Invalid username or password"));
     }
 
     @ExceptionHandler(UserNotFoundException.class)
