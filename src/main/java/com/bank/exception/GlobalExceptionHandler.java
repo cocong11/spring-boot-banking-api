@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 
 import java.time.Instant;
 import java.util.Map;
@@ -15,6 +16,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AmountInvalidException.class)
     public ResponseEntity<?> handleAmountInvalid(AmountInvalidException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body(400, ex.getMessage()));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<?> handleValidation(MethodArgumentNotValidException ex) {
+        String message = ex.getBindingResult().getFieldErrors().stream().findFirst()
+        .map(error -> error.getField() + ": " + error.getDefaultMessage()).orElse("Validation failed");
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body(400, message));
     }
 
     @ExceptionHandler(BadCredentialsException.class)
