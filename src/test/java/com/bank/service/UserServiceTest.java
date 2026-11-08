@@ -1,5 +1,6 @@
 package com.bank.service;
 
+import com.bank.exception.UsernameAlreadyExistsException;
 import com.bank.user.User;
 import com.bank.user.UserRepository;
 import com.bank.user.dto.RegisterRequest;
@@ -13,8 +14,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 public class UserServiceTest {
@@ -53,5 +57,26 @@ public class UserServiceTest {
                 0,
                 savedUser.getBalance().compareTo(BigDecimal.ZERO)
         );
+    }
+
+    @Test
+    void registerUserShouldRejectDuplicateUsername() {
+        RegisterRequest request = new RegisterRequest();
+        request.setUsername("alice");
+        request.setPassword("Password123");
+
+        when(userRepository.existsByUsername("alice"))
+            .thenReturn(true);
+
+        assertThrows(
+            UsernameAlreadyExistsException.class,
+            () -> userService.registerUser(request)
+        );
+
+        verify(passwordEncoder, never())
+            .encode(any());
+
+        verify(userRepository, never())
+            .save(any(User.class));
     }
 }
