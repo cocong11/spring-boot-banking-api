@@ -108,4 +108,36 @@ public class AccountServiceTest {
     verify(transactionRepository)
             .save(any(Transaction.class));
     }
+
+    @Test
+    void withdrawShouldDecreaseBalanceAndCreateTransaction() {
+
+    User user = new User();
+    user.setUsername("alice");
+    user.setBalance(new BigDecimal("100.00"));
+
+    when(userRepository.findByUsername("alice"))
+            .thenReturn(Optional.of(user));
+
+    BigDecimal newBalance = accountService.withdraw(
+            "alice",
+            new BigDecimal("40.00")
+    );
+
+    assertEquals(
+            0,
+            newBalance.compareTo(new BigDecimal("60.00"))
+    );
+
+    assertEquals(
+            0,
+            user.getBalance().compareTo(new BigDecimal("60.00"))
+    );
+
+    verify(userRepository)
+            .save(user);
+
+    verify(transactionRepository)
+            .save(any(Transaction.class));
+    }
 }
