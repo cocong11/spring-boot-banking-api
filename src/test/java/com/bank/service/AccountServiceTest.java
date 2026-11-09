@@ -76,4 +76,36 @@ public class AccountServiceTest {
         verify(transactionRepository, never())
             .save(any(Transaction.class));
     }
+
+    @Test
+    void depositShouldIncreaseBalanceAndCreateTransaction() {
+
+    User user = new User();
+    user.setUsername("alice");
+    user.setBalance(BigDecimal.ZERO);
+
+    when(userRepository.findByUsername("alice"))
+            .thenReturn(Optional.of(user));
+
+    BigDecimal newBalance = accountService.deposit(
+            "alice",
+            new BigDecimal("100.00")
+    );
+
+    assertEquals(
+            0,
+            newBalance.compareTo(new BigDecimal("100.00"))
+    );
+
+    assertEquals(
+            0,
+            user.getBalance().compareTo(new BigDecimal("100.00"))
+    );
+
+    verify(userRepository)
+            .save(user);
+
+    verify(transactionRepository)
+            .save(any(Transaction.class));
+    }
 }
