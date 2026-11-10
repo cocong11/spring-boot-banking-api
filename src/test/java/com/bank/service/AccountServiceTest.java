@@ -19,11 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.times;
 
 @ExtendWith(MockitoExtension.class)
 public class AccountServiceTest {
@@ -140,4 +138,43 @@ public class AccountServiceTest {
     verify(transactionRepository)
             .save(any(Transaction.class));
     }
+
+    @Test
+    void transferShouldMoveMoneyBetweenUsersAndCreateTransactions() {
+        User alice = new User();
+        alice.setUsername("alice");
+        alice.setBalance(new BigDecimal("100.00"));
+
+        User bob = new User();
+        bob.setUsername("bob");
+        bob.setBalance(new BigDecimal("20.00"));
+
+        when(userRepository.findByUsername("alice"))
+            .thenReturn(Optional.of(alice));
+
+        when(userRepository.findByUsername("bob"))
+            .thenReturn(Optional.of(bob));
+
+        accountService.transfer(
+            "alice",
+            "bob",
+            new BigDecimal("40.00")
+        );
+
+        assertEquals(
+            0,
+            alice.getBalance().compareTo(new BigDecimal("60.00"))
+        );
+
+        assertEquals(
+            0,
+            bob.getBalance().compareTo(new BigDecimal("60.00"))
+        );
+
+        verify(userRepository).save(alice);
+        verify(userRepository).save(bob);
+
+        verify(transactionRepository, times(2))
+            .save(any(Transaction.class));
+}
 }
