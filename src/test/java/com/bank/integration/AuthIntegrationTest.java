@@ -8,7 +8,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import com.jayway.jsonpath.JsonPath;
+import org.springframework.test.web.servlet.MvcResult;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -74,5 +77,52 @@ public class AuthIntegrationTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.status").value(400))
         .andExpect(jsonPath("$.error").value("password: Password must not be blank"));
+    }
+
+    @Test
+    void authenticatedUserShouldAccessOwnProfile() throws Exception {
+        String registerBody = """
+            {
+                "username": "profile_alice",
+                "password": "Password123"
+            }
+            """;
+
+        mockMvc.perform(
+            post("/api/users/register")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(registerBody)
+        )
+        .andExpect(status().isOk());
+
+        String loginBody = """
+            {
+                "username": "profile_alice",
+                "password": "Password123"
+            }
+            """;
+
+        MvcResult loginResult = mockMvc.perform(
+            post("/api/auth/login")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(loginBody)
+        )
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.token").isNotEmpty())
+        .andReturn();
+
+        String token = JsonPath.read(
+            loginResult.getResponse().getContentAsString(),
+            "$.token"
+        );
+
+        mockMvc.perform(
+            get("/api/users/me")
+                    .header("Authorization", "Bearer " + token)
+        )
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.username").value("profile_alice"))
+        .andExpect(jsonPath("$.balance").value(0))
+        .andExpect(jsonPath("$.password").doesNotExist());
     }
 }
