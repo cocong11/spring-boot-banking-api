@@ -125,4 +125,13 @@ public class AuthIntegrationTest {
         .andExpect(jsonPath("$.balance").value(0))
         .andExpect(jsonPath("$.password").doesNotExist());
     }
+
+    @Test
+    void unauthenticatedUserShouldNotAccessProfile() throws Exception {
+
+        mockMvc.perform(
+            get("/api/users/me")
+        )
+        .andExpect(status().isForbidden());
+    }
 }
