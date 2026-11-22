@@ -76,4 +76,71 @@ public class AccountIntegrationTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.status").value(400));
     }
+
+    @Test
+    void insufficientBalanceWithdrawalShouldReturn409() throws Exception {
+
+        String registerBody = """
+            {
+                "username": "withdraw_alice",
+                "password": "Password123"
+            }
+            """;
+
+        mockMvc.perform(
+            post("/api/users/register")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(registerBody)
+        )
+        .andExpect(status().isOk());
+
+        String loginBody = """
+            {
+                "username": "withdraw_alice",
+                "password": "Password123"
+            }
+            """;
+
+        MvcResult loginResult = mockMvc.perform(
+            post("/api/auth/login")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(loginBody)
+        )
+        .andExpect(status().isOk())
+        .andReturn();
+
+        String token = JsonPath.read(
+            loginResult.getResponse().getContentAsString(),
+            "$.token"
+        );
+
+        String depositBody = """
+            {
+                "amount": 100
+            }
+            """;
+
+        mockMvc.perform(
+            post("/api/accounts/deposit")
+                    .header("Authorization", "Bearer " + token)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(depositBody)
+        )
+        .andExpect(status().isOk());
+
+        String withdrawBody = """
+            {
+                "amount": 1000
+            }
+            """;
+
+        mockMvc.perform(
+            post("/api/accounts/withdraw")
+                    .header("Authorization", "Bearer " + token)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(withdrawBody)
+        )
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.status").value(409));
+    }
 }
