@@ -1,0 +1,79 @@
+package com.bank.integration;
+
+import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.annotation.Rollback;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest(properties = "jwt.secret=test-secret-key-012345678901234567890123456789")
+@AutoConfigureMockMvc
+@Transactional
+@Rollback
+public class AccountIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    void negativeDepositShouldReturn400() throws Exception {
+
+        String registerBody = """
+                {
+                    "username": "account_alice",
+                    "password": "Password123"
+                }
+                """;
+
+        mockMvc.perform(
+                post("/api/users/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registerBody)
+        )
+        .andExpect(status().isOk());
+
+        String loginBody = """
+                {
+                    "username": "account_alice",
+                    "password": "Password123"
+                }
+                """;
+
+        MvcResult loginResult = mockMvc.perform(
+                post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(loginBody)
+        )
+        .andExpect(status().isOk())
+        .andReturn();
+
+        String token = JsonPath.read(
+                loginResult.getResponse().getContentAsString(),
+                "$.token"
+        );
+
+        String depositBody = """
+                {
+                    "amount": -10
+                }
+                """;
+
+        mockMvc.perform(
+                post("/api/accounts/deposit")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(depositBody)
+        )
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400));
+    }
+}
