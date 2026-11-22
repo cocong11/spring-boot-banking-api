@@ -48,4 +48,31 @@ public class UserRegistrationIntegrationTest {
         .andExpect(jsonPath("$.accountNonExpired").doesNotExist())
         .andExpect(jsonPath("$.accountNonLocked").doesNotExist());
     }
+
+    @Test
+    void duplicateUsernameShouldReturn409() throws Exception {
+
+        String requestBody = """
+            {
+                "username": "duplicate_alice",
+                "password": "Password123"
+            }
+            """;
+
+        mockMvc.perform(
+            post("/api/users/register")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(requestBody)
+        )
+        .andExpect(status().isOk());
+
+        mockMvc.perform(
+            post("/api/users/register")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(requestBody)
+        )
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.status").value(409))
+        .andExpect(jsonPath("$.error").value("Username already exists"));
+    }
 }
