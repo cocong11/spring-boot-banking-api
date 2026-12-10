@@ -7,6 +7,7 @@ import com.bank.transaction.Transaction;
 import com.bank.transaction.TransactionRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -34,7 +35,7 @@ public class AccountController {
 
     // deposit(after login)存錢（必須登入）
     @PostMapping("/deposit")
-    public Map<String, Object> deposit(@RequestBody AmountRequest req, Authentication auth) {
+    public Map<String, Object> deposit(@Valid @RequestBody AmountRequest req, Authentication auth) {
         String username = auth.getName();
         BigDecimal newBalance = accountService.deposit(username, req.getAmount());
         return Map.of("username", username, "balance", newBalance);
@@ -42,7 +43,7 @@ public class AccountController {
 
     // withdraw(after login)提錢（必須登入）
     @PostMapping("/withdraw")
-    public Map<String, Object> withdraw(@RequestBody AmountRequest req, Authentication auth) {
+    public Map<String, Object> withdraw(@Valid @RequestBody AmountRequest req, Authentication auth) {
         String username = auth.getName();
         BigDecimal newBalance = accountService.withdraw(username, req.getAmount());
         return Map.of("username", username, "balance", newBalance);
