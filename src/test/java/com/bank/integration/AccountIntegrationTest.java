@@ -200,4 +200,61 @@ public class AccountIntegrationTest {
             "toUsername: Recipient username must not be blank"
         ));
     }
+
+    @Test
+    void invalidTransferAmountShouldReturn400() throws Exception {
+
+        String registerBody = """
+            {
+                "username": "transfer_amount_alice",
+                "password": "Password123"
+            }
+            """;
+
+        mockMvc.perform(
+            post("/api/users/register")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(registerBody)
+        )
+        .andExpect(status().isOk());
+
+        String loginBody = """
+            {
+                "username": "transfer_amount_alice",
+                "password": "Password123"
+            }
+            """;
+
+        MvcResult loginResult = mockMvc.perform(
+            post("/api/auth/login")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(loginBody)
+        )
+        .andExpect(status().isOk())
+        .andReturn();
+
+        String token = JsonPath.read(
+            loginResult.getResponse().getContentAsString(),
+            "$.token"
+        );
+
+        String transferBody = """
+            {
+                "toUsername": "bob",
+                "amount": 0
+            }
+            """;
+
+        mockMvc.perform(
+            post("/api/accounts/transfer")
+                    .header("Authorization", "Bearer " + token)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(transferBody)
+        )
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.error").value(
+            "amount: Amount must be greater than 0"
+        ));
+    }
 }
