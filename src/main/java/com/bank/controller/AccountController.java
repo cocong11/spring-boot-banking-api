@@ -51,7 +51,7 @@ public class AccountController {
 
     // transfer(after login)轉帳（必須登入）
     @PostMapping("/transfer")
-    public Map<String, Object> transfer(@RequestBody TransferRequest req, Authentication auth) {
+    public Map<String, Object> transfer(@Valid @RequestBody TransferRequest req, Authentication auth) {
         String from = auth.getName();
         accountService.transfer(from, req.getToUsername(), req.getAmount());
         return Map.of("from", from, "to", req.getToUsername(), "amount", req.getAmount(), "status", "ok");
