@@ -6,6 +6,7 @@ import com.bank.user.dto.RegisterRequest;
 import com.bank.user.dto.UserResponse;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/users")
@@ -19,7 +20,7 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public UserResponse register(@RequestBody RegisterRequest request) {
+    public UserResponse register(@Valid @RequestBody RegisterRequest request) {
         User user = userService.registerUser(request);
         return new UserResponse(
             user.getId(),

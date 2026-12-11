@@ -75,4 +75,49 @@ public class UserRegistrationIntegrationTest {
         .andExpect(jsonPath("$.status").value(409))
         .andExpect(jsonPath("$.error").value("Username already exists"));
     }
+
+    @Test
+    void blankUsernameShouldReturn400() throws Exception {
+
+        String requestBody = """
+            {
+                "username": "",
+                "password": "Password123"
+            }
+            """;
+
+        mockMvc.perform(
+            post("/api/users/register")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(requestBody)
+        )
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.error").value(
+            "username: Username must not be blank"
+        ));
+    }
+
+    @Test
+    void blankPasswordShouldReturn400() throws Exception {
+
+        String requestBody = """
+            {
+                "username": "blank_password_user",
+                "password": ""
+            }
+            """;
+
+        mockMvc.perform(
+            post("/api/users/register")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(requestBody)
+        )
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.error").value(
+            "password: Password must not be blank"
+        ));
+    }
+
 }
