@@ -74,11 +74,38 @@ public class AccountService {
             throw new AmountInvalidException("Cannot transfer to yourself");
         }
 
-        User from = userRepository.findByUsername(fromUsername)
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
+        String firstUsername;
+        String secondUsername;
 
-        User to = userRepository.findByUsername(toUsername)
-                .orElseThrow(() -> new UserNotFoundException("Receiver not found"));
+        if (fromUsername.compareTo(toUsername) < 0) {
+            firstUsername = fromUsername;
+            secondUsername = toUsername;
+        } else {
+            firstUsername = toUsername;
+        secondUsername = fromUsername;
+        }
+
+        User firstUser = userRepository.findByUsernameForUpdate(firstUsername)
+            .orElseThrow(() -> new UserNotFoundException(
+                firstUsername.equals(fromUsername)
+                        ? "User not found"
+                        : "Receiver not found"
+            ));
+
+        User secondUser = userRepository.findByUsernameForUpdate(secondUsername)
+            .orElseThrow(() -> new UserNotFoundException(
+                secondUsername.equals(fromUsername)
+                        ? "User not found"
+                        : "Receiver not found"
+            ));
+
+        User from = firstUsername.equals(fromUsername)
+            ? firstUser
+            : secondUser;
+
+        User to = firstUsername.equals(toUsername)
+            ? firstUser
+            : secondUser;
 
         if (from.getBalance().compareTo(amount) < 0) {
             throw new InsufficientBalanceException("Insufficient balance");

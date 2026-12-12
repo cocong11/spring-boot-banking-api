@@ -149,10 +149,10 @@ public class AccountServiceTest {
         bob.setUsername("bob");
         bob.setBalance(new BigDecimal("20.00"));
 
-        when(userRepository.findByUsername("alice"))
+        when(userRepository.findByUsernameForUpdate("alice"))
             .thenReturn(Optional.of(alice));
 
-        when(userRepository.findByUsername("bob"))
+        when(userRepository.findByUsernameForUpdate("bob"))
             .thenReturn(Optional.of(bob));
 
         accountService.transfer(
@@ -176,5 +176,5 @@ public class AccountServiceTest {
 
         verify(transactionRepository, times(2))
             .save(any(Transaction.class));
-}
+        }
 }
