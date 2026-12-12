@@ -42,7 +42,7 @@ public class AccountServiceTest {
                 () -> accountService.deposit("alice", new BigDecimal("-10"))
         );
 
-        verify(userRepository, never()).findByUsername("alice");
+        verify(userRepository, never()).findByUsernameForUpdate("alice");
     }
 
     @Test
@@ -52,7 +52,7 @@ public class AccountServiceTest {
         user.setUsername("alice");
         user.setBalance(new BigDecimal("100.00"));
 
-        when(userRepository.findByUsername("alice"))
+        when(userRepository.findByUsernameForUpdate("alice"))
             .thenReturn(Optional.of(user));
 
         assertThrows(
@@ -82,7 +82,7 @@ public class AccountServiceTest {
     user.setUsername("alice");
     user.setBalance(BigDecimal.ZERO);
 
-    when(userRepository.findByUsername("alice"))
+    when(userRepository.findByUsernameForUpdate("alice"))
             .thenReturn(Optional.of(user));
 
     BigDecimal newBalance = accountService.deposit(
@@ -114,7 +114,7 @@ public class AccountServiceTest {
     user.setUsername("alice");
     user.setBalance(new BigDecimal("100.00"));
 
-    when(userRepository.findByUsername("alice"))
+    when(userRepository.findByUsernameForUpdate("alice"))
             .thenReturn(Optional.of(user));
 
     BigDecimal newBalance = accountService.withdraw(

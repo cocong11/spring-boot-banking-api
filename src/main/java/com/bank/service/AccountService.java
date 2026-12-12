@@ -34,7 +34,7 @@ public class AccountService {
     public BigDecimal deposit(String username, BigDecimal amount) {
         validateAmount(amount);
 
-        User u = userRepository.findByUsername(username)
+        User u = userRepository.findByUsernameForUpdate(username)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         u.setBalance(u.getBalance().add(amount));
@@ -50,7 +50,7 @@ public class AccountService {
     public BigDecimal withdraw(String username, BigDecimal amount) {
         validateAmount(amount);
 
-        User u = userRepository.findByUsername(username)
+        User u = userRepository.findByUsernameForUpdate(username)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         if (u.getBalance().compareTo(amount) < 0) {
