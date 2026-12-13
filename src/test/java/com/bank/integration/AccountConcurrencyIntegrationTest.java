@@ -121,4 +121,95 @@ public class AccountConcurrencyIntegrationTest {
             throw new RuntimeException(ex);
         }
     }
+
+    @Test
+    void oppositeDirectionTransfersShouldCompleteWithoutDeadlock() throws Exception {
+        User alice = new User();
+        alice.setUsername("transfer_alice");
+        alice.setPassword("test-password");
+        alice.setBalance(new BigDecimal("100.00"));
+
+        User bob = new User();
+        bob.setUsername("transfer_bob");
+        bob.setPassword("test-password");
+        bob.setBalance(new BigDecimal("100.00"));
+
+        userRepository.saveAndFlush(alice);
+        userRepository.saveAndFlush(bob);
+
+        CountDownLatch bothThreadsReady = new CountDownLatch(2);
+        CountDownLatch startTogether = new CountDownLatch(1);
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+
+        try {
+            Future<?> first = executor.submit(() -> {
+                bothThreadsReady.countDown();
+                await(startTogether);
+
+                accountService.transfer(
+                    "transfer_alice",
+                    "transfer_bob",
+                    new BigDecimal("10.00")
+                );
+            });
+
+            Future<?> second = executor.submit(() -> {
+                bothThreadsReady.countDown();
+                await(startTogether);
+
+                accountService.transfer(
+                    "transfer_bob",
+                    "transfer_alice",
+                    new BigDecimal("20.00")
+                );
+            });
+
+            assertTrue(
+                bothThreadsReady.await(10, TimeUnit.SECONDS)
+            );
+
+            startTogether.countDown();
+
+            first.get(10, TimeUnit.SECONDS);
+            second.get(10, TimeUnit.SECONDS);
+
+            User aliceResult = userRepository
+                .findByUsername("transfer_alice")
+                .orElseThrow();
+
+            User bobResult = userRepository
+                .findByUsername("transfer_bob")
+                .orElseThrow();
+
+            assertEquals(
+                0,
+                aliceResult.getBalance()
+                        .compareTo(new BigDecimal("110.00"))
+            );
+
+            assertEquals(
+                0,
+                bobResult.getBalance()
+                        .compareTo(new BigDecimal("90.00"))
+            );
+
+            BigDecimal totalBalance = aliceResult.getBalance()
+                .add(bobResult.getBalance());
+
+            assertEquals(
+                0,
+                totalBalance.compareTo(new BigDecimal("200.00"))
+            );
+
+            assertEquals(
+                4,
+                transactionRepository.count()
+            );
+
+        } finally {
+        startTogether.countDown();
+        executor.shutdownNow();
+        }
+    }
 }
