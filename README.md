@@ -89,6 +89,8 @@ mvn spring-boot:run
 The application will start at:
 http://localhost:8080
 
+---
+
 🧪 Testing the API
 
 The API can be tested using Insomnia or Postman.
@@ -103,7 +105,10 @@ Suggested Testing Flow
 
 4.Perform deposit, withdrawal, transfer, and transaction queries
 
+---
+
 📂 Project Structure
+```graphql
 src/main/java/com/bank
 ├── auth          # Authentication controllers and DTOs
 ├── controller    # REST controllers
@@ -112,7 +117,13 @@ src/main/java/com/bank
 ├── user          # User entity and repository
 ├── transaction   # Transaction entity and history
 ├── exception     # Global exception handling
+```
+---
 
 📄 License
 
 This project is licensed under the MIT License.
+
+⚠️ Note: The H2 console is enabled only for local development and testing purposes.
+In a production environment, this endpoint should be disabled or properly secured.
+
