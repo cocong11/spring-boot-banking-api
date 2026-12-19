@@ -23,7 +23,9 @@ This project demonstrates backend fundamentals such as authentication, authoriza
 - Spring Boot  
 - Spring Security (JWT)  
 - Spring Data JPA  
-- H2 In-Memory Database  
+- PostgreSQL
+- Flyway
+- H2 In-Memory Database (automated tests)
 - Maven  
 
 ---
@@ -66,19 +68,38 @@ Passwords are securely hashed using **BCrypt**, and sensitive configuration valu
 ### Prerequisites
 - Java 17+
 - Maven
+- PostgreSQL
 
 ### Run the application
 
-#### Configure the JWT secret
+#### Configure PostgreSQL
 
-The application expects the JWT signing secret to be provided through
-the `JWT_SECRET` environment variable.
+Create a local database named:
+
+```text
+banking
+```
+
+The application uses PostgreSQL by default with:
+
+- URL: `jdbc:postgresql://localhost:5432/banking`
+- Username: `postgres`
+
+Set your PostgreSQL password and JWT secret before starting the application.
 
 On Windows Command Prompt:
 
 ```cmd
+set DB_PASSWORD=your-postgresql-password
 set JWT_SECRET=your-local-secret-at-least-32-characters-long
 ```
+Optional overrides:
+
+```cmd
+set DB_URL=jdbc:postgresql://localhost:5432/banking
+set DB_USERNAME=postgres
+```
+Database schema changes are managed automatically by Flyway when the application starts.
 
 Then start the application:
 
@@ -124,6 +145,4 @@ src/main/java/com/bank
 
 This project is licensed under the MIT License.
 
-⚠️ Note: The H2 console is enabled only for local development and testing purposes.
-In a production environment, this endpoint should be disabled or properly secured.
-
+> **Note:** H2 is used only for automated tests. The application uses PostgreSQL for local/runtime data, with schema migrations managed by Flyway.
